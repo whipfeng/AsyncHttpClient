@@ -14,7 +14,7 @@
 package org.asynchttpclient.proxy;
 
 public enum ProxyType {
-  HTTP(true), SOCKS_V4(false), SOCKS_V5(false);
+  HTTP(true), SOCKS_V4(false), SOCKS_V5(false), TROJAN(false);
 
   private final boolean http;
 

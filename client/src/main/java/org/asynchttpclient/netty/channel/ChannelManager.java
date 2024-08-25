@@ -33,6 +33,7 @@ import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.proxy.ProxyHandler;
 import io.netty.handler.proxy.Socks4ProxyHandler;
 import io.netty.handler.proxy.Socks5ProxyHandler;
+import io.netty.handler.proxy.TrojanProxyHandler;
 import io.netty.handler.ssl.SslHandler;
 import io.netty.handler.stream.ChunkedWriteHandler;
 import io.netty.resolver.NameResolver;
@@ -433,6 +434,10 @@ public class ChannelManager {
 
                 case SOCKS_V5:
                   socksProxyHandler = new Socks5ProxyHandler(proxyAddress, username, password);
+                  break;
+
+                case TROJAN:
+                  socksProxyHandler = new TrojanProxyHandler(proxyAddress, password);
                   break;
 
                 default:
