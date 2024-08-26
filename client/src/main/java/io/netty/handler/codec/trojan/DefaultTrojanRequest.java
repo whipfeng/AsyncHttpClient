@@ -1,15 +1,13 @@
 package io.netty.handler.codec.trojan;
 
 import io.netty.handler.codec.DecoderResult;
-import io.netty.handler.codec.socksx.AbstractSocksMessage;
-import io.netty.handler.codec.socksx.SocksVersion;
 import io.netty.util.NetUtil;
 import io.netty.util.internal.ObjectUtil;
 import io.netty.util.internal.StringUtil;
 
 import java.net.IDN;
 
-public class DefaultTrojanMessage extends AbstractSocksMessage implements TrojanMessage {
+public class DefaultTrojanRequest extends AbstractTrojanMessage implements TrojanRequest {
 
     private final String password;
     private final TrojanCommandType type;
@@ -17,8 +15,8 @@ public class DefaultTrojanMessage extends AbstractSocksMessage implements Trojan
     private final String dstAddr;
     private final int dstPort;
 
-    public DefaultTrojanMessage(String password,
-            TrojanCommandType type, TrojanAddressType dstAddrType, String dstAddr, int dstPort) {
+    public DefaultTrojanRequest(String password,
+                                TrojanCommandType type, TrojanAddressType dstAddrType, String dstAddr, int dstPort) {
 
         this.password = ObjectUtil.checkNotNull(password, "password");
         this.type = ObjectUtil.checkNotNull(type, "type");
@@ -72,11 +70,6 @@ public class DefaultTrojanMessage extends AbstractSocksMessage implements Trojan
     @Override
     public int dstPort() {
         return this.dstPort;
-    }
-
-    @Override
-    public SocksVersion version() {
-        return SocksVersion.UNKNOWN;
     }
 
     @Override

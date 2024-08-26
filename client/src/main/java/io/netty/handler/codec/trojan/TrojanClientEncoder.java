@@ -12,7 +12,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 @Sharable
-public class TrojanClientEncoder extends MessageToByteEncoder<TrojanMessage>  {
+public class TrojanClientEncoder extends MessageToByteEncoder<TrojanRequest>  {
 
     public static final TrojanClientEncoder DEFAULT = new TrojanClientEncoder();
 
@@ -40,18 +40,21 @@ public class TrojanClientEncoder extends MessageToByteEncoder<TrojanMessage>  {
     }
 
     @Override
-    protected void encode(ChannelHandlerContext ctx, TrojanMessage msg, ByteBuf out) throws Exception {
+    protected void encode(ChannelHandlerContext ctx, TrojanRequest msg, ByteBuf out) throws Exception {
         final String password = sha224Hex(msg.password());
         ByteBufUtil.writeAscii(out, password);
         out.writeByte(0X0D);
         out.writeByte(0X0A);
 
+        out.writeByte(msg.type().byteValue());
         final TrojanAddressType dstAddrType = msg.dstAddrType();
         out.writeByte(dstAddrType.byteValue());
         addressEncoder.encodeAddress(dstAddrType, msg.dstAddr(), out);
         out.writeShort(msg.dstPort());
         out.writeByte(0X0D);
         out.writeByte(0X0A);
+
+        ctx.executor().execute(() -> ctx.fireChannelRead(new DefaultTrojanResponse()));
     }
 
     private static String sha224Hex(String input) throws NoSuchAlgorithmException {

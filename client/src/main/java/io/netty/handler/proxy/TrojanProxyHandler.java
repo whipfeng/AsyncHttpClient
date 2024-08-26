@@ -2,10 +2,12 @@ package io.netty.handler.proxy;
 
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelPipeline;
-import io.netty.handler.codec.trojan.DefaultTrojanMessage;
+import io.netty.handler.codec.trojan.DefaultTrojanRequest;
 import io.netty.handler.codec.trojan.TrojanAddressType;
 import io.netty.handler.codec.trojan.TrojanClientEncoder;
 import io.netty.handler.codec.trojan.TrojanCommandType;
+import io.netty.handler.logging.LogLevel;
+import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
 import io.netty.handler.ssl.SslHandler;
@@ -56,18 +58,24 @@ public class TrojanProxyHandler extends ProxyHandler {
         ChannelPipeline p = ctx.pipeline();
         String name = ctx.name();
 
+
         SslHandler sslHandler = SSL_CONTEXT.newHandler(ctx.channel().alloc());
         p.addBefore(name, null, sslHandler);
 
         String handlerName = p.context(sslHandler).name();
         encoderName = handlerName + ".encoder";
-
+        //p.addBefore(name, null, new LoggingHandler(LogLevel.INFO));
         p.addBefore(name, encoderName, TrojanClientEncoder.DEFAULT);
+
+
     }
 
     @Override
     protected void removeEncoder(ChannelHandlerContext ctx) {
-        ctx.pipeline().remove(encoderName);
+        ChannelPipeline p = ctx.pipeline();
+        if (p.context(encoderName) != null) {
+            p.remove(encoderName);
+        }
     }
 
     @Override
@@ -93,12 +101,11 @@ public class TrojanProxyHandler extends ProxyHandler {
                         exceptionMessage("unknown address type: " + StringUtil.simpleClassName(rhost)));
             }
         }
-        return new DefaultTrojanMessage(this.password, TrojanCommandType.CONNECT, addrType, rhost, raddr.getPort());
+        return new DefaultTrojanRequest(this.password, TrojanCommandType.CONNECT, addrType, rhost, raddr.getPort());
     }
 
     @Override
     protected boolean handleResponse(ChannelHandlerContext ctx, Object response) {
-        ctx.fireChannelRead(response);
         return true;
     }
 }
